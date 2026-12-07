@@ -1,3 +1,5 @@
+package cr.ac.ucenfotec.bl.entities;
+
 public class CeldaNumero extends Celda {
     //Atributos
     private int minasAdyacentes;

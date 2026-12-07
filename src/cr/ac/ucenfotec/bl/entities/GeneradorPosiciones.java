@@ -1,3 +1,5 @@
+package cr.ac.ucenfotec.bl.entities;
+
 import java.util.Random;
 public class GeneradorPosiciones {
     //Atributos

@@ -1,3 +1,5 @@
+package cr.ac.ucenfotec.bl.entities;
+
 public class Coordenada {
     //Atributos
     private final int fila;

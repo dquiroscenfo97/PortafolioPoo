@@ -1,3 +1,5 @@
+package cr.ac.ucenfotec.bl.entities;
+
 public abstract class Celda {
     //Atributos (No son static por que deben ser atributos de instancia)
     //cada celda tiene su propia fila, su propia columna, su propio estado de revelada.)

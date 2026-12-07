@@ -1,3 +1,5 @@
+package cr.ac.ucenfotec.bl.entities;
+
 public class Jugador {
     //Atributos
     private final String nombre;
