@@ -1,0 +1,331 @@
+@startuml Buscaminas_UML_Final
+
+' =====================================================================
+' CONFIGURACIÓN GLOBAL PARA UN DIAGRAMA LIMPIO Y PROFESIONAL
+' =====================================================================
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packagePadding 20
+
+' Dirección del diagrama: de izquierda a derecha para mejor legibilidad
+left to right direction
+
+' =====================================================================
+' PAQUETE: cr.ac.ucenfotec (Punto de entrada)
+' =====================================================================
+package "cr.ac.ucenfotec" {
+    class Main {
+        + main(args: String[]): void
+    }
+}
+
+' =====================================================================
+' PAQUETE: ui.CLI (Vista)
+' =====================================================================
+package "cr.ac.ucenfotec.ui.CLI" {
+    class VistaCLI {
+        - entrada: BufferedReader
+        + leerTexto(): String
+        + leerTextoConMensaje(mensaje: String): String
+        + leerEntero(mensaje: String): int
+        + mostrarMensaje(mensaje: String): void
+        + mostrarTablero(dibujoTablero: String): void
+        + iniciar(): void
+        + menuPrincipal(): void
+        + menuNuevaPartida(): void
+        + menuJugar(): void
+    }
+}
+
+' =====================================================================
+' PAQUETE: tl (Controlador)
+' =====================================================================
+package "cr.ac.ucenfotec.tl" {
+    class ControladorJuego {
+        - juegoActual: Juego
+        - jugadorActual: Jugador
+        + esPartidaActiva(): boolean
+        + procesarMenuPrincipal(opcion: int): void
+        + procesarNuevaPartida(opcion: int): void
+        + procesarJugar(opcion: int): void
+    }
+}
+
+' =====================================================================
+' PAQUETE: bl.logic (Gestores - Lógica de Negocio)
+' =====================================================================
+package "cr.ac.ucenfotec.bl.logic" {
+    class GestorJugador {
+        + registrarJugador(nombre: String): String
+        + listarJugadores(): ArrayList<Jugador>
+        + buscarJugador(nombre: String): Jugador
+        + obtenerEstadisticasFormateadas(nombre: String): String
+        + registrarVictoria(nombre: String): void
+        + registrarDerrota(nombre: String): void
+        + eliminarJugador(nombre: String): String
+    }
+}
+
+' =====================================================================
+' PAQUETE: bl.entities (Entidades del Dominio)
+' =====================================================================
+package "cr.ac.ucenfotec.bl.entities" {
+    class EstadoCelda <<enumeration>> {
+        OCULTA
+        REVELADA
+        BANDERA
+    }
+
+    class Coordenada {
+        - fila: int
+        - columna: int
+        + Coordenada(fila: int, columna: int)
+        + getFila(): int
+        + getColumna(): int
+    }
+
+    abstract class Celda {
+        - fila: int
+        - columna: int
+        - estaRevelada: boolean
+        - tieneBandera: boolean
+        # Celda(fila: int, columna: int)
+        + getFila(): int {final}
+        + getColumna(): int {final}
+        + estaRevelada(): boolean {final}
+        + tieneBandera(): boolean {final}
+        + alternarBandera(): boolean {final}
+        + revelar(): void {final}
+        + esMina(): boolean {abstract}
+        + requiereRevelarVecinas(): boolean {abstract}
+        + valorRevelado(): String {abstract}
+    }
+
+    class CeldaNumero {
+        - minasAdyacentes: int
+        + CeldaNumero(fila: int, columna: int, minasAdyacentes: int)
+        + esMina(): boolean
+        + requiereRevelarVecinas(): boolean
+        + valorRevelado(): String
+    }
+
+    class CeldaMina {
+        + CeldaMina(fila: int, columna: int)
+        + esMina(): boolean
+        + requiereRevelarVecinas(): boolean
+        + valorRevelado(): String
+    }
+
+    class ConfiguracionJuego {
+        - nombreJugador: String {final}
+        - filas: int {final}
+        - columnas: int {final}
+        - minas: int {final}
+        + ConfiguracionJuego(nombreJugador: String, filas: int, columnas: int, minas: int)
+        + esValida(): boolean
+        + getNombreJugador(): String
+        + getFilas(): int
+        + getColumnas(): int
+        + getMinas(): int
+    }
+
+    class GeneradorPosiciones {
+        + generarCoordenada(filas: int, columnas: int): Coordenada
+    }
+
+    class Jugador {
+        - nombre: String
+        + Jugador(nombre: String)
+        + getNombre(): String
+    }
+
+    class Tablero {
+        - matrizCeldas: Celda[][]
+        - filas: int
+        - columnas: int
+        - totalMinas: int
+        + Tablero(filas: int, columnas: int, totalMinas: int)
+        + inicializarTablero(generador: GeneradorPosiciones): void
+        + revelarCelda(fila: int, columna: int): boolean
+        + marcarBandera(fila: int, columna: int): void
+        + quedanCeldasSegurasOcultas(): boolean
+        + obtenerEstado(fila: int, columna: int): EstadoCelda
+        + obtenerValor(fila: int, columna: int): String
+        + dibujar(): String
+    }
+
+    class Juego {
+        - tablero: Tablero
+        - jugador: Jugador
+        - juegoTerminado: boolean
+        - partidaIniciada: boolean
+        - victoria: boolean
+        + Juego(jugador: Jugador, configuracion: ConfiguracionJuego)
+        + iniciar(): void
+        + procesarTurno(fila: int, columna: int): void
+        + marcarBandera(fila: int, columna: int): void
+        + verificarVictoria(): boolean
+        + esVictoria(): boolean
+        + esJuegoTerminado(): boolean
+        + obtenerDibujoTablero(): String
+    }
+}
+
+' =====================================================================
+' PAQUETE: bl.exceptions (Excepciones Personalizadas)
+' =====================================================================
+package "cr.ac.ucenfotec.bl.exceptions" {
+    class CoordenadaInvalidaException {
+        + CoordenadaInvalidaException()
+        + CoordenadaInvalidaException(message: String)
+        + CoordenadaInvalidaException(message: String, cause: Throwable)
+    }
+
+    class CeldaNoDisponibleException {
+        + CeldaNoDisponibleException()
+        + CeldaNoDisponibleException(message: String)
+        + CeldaNoDisponibleException(message: String, cause: Throwable)
+    }
+
+    class ConfiguracionInvalidaException {
+        + ConfiguracionInvalidaException()
+        + ConfiguracionInvalidaException(message: String)
+        + ConfiguracionInvalidaException(message: String, cause: Throwable)
+    }
+
+    class PartidaNoIniciadaException {
+        + PartidaNoIniciadaException()
+        + PartidaNoIniciadaException(message: String)
+        + PartidaNoIniciadaException(message: String, cause: Throwable)
+    }
+}
+
+' =====================================================================
+' PAQUETE: dl.daos (Acceso a Datos)
+' =====================================================================
+package "cr.ac.ucenfotec.dl.daos" {
+    class DaoJugador {
+        - statement: String
+        - query: String
+        - resultado: ResultSet
+        + insertarJugador(jugador: Jugador): String
+        + buscarPorNombre(nombre: String): Jugador
+        + obtenerTodos(): ArrayList<Jugador>
+        + modificarNombre(id: int, nuevoNombre: String): String
+        + eliminarJugador(id: int): String
+        + obtenerIdPorNombre(nombre: String): int
+    }
+
+    class DaoEstadisticas {
+        - statement: String
+        - query: String
+        - resultado: ResultSet
+        + crearEstadisticasIniciales(idJugador: int): String
+        + obtenerEstadisticas(idJugador: int): int[]
+        + incrementarPartidasJugadas(idJugador: int): String
+        + incrementarPartidasGanadas(idJugador: int): String
+        + incrementarPartidasPerdidas(idJugador: int): String
+        + eliminarEstadisticas(idJugador: int): String
+    }
+}
+
+' =====================================================================
+' PAQUETE: dl (Conexión a Base de Datos)
+' =====================================================================
+package "cr.ac.ucenfotec.dl" {
+    class Connector {
+        - connection: DBAccess
+        + getConnection(): DBAccess
+    }
+
+    class DBAccess {
+        - connection: Connection
+        + DBAccess(direccion: String, usuario: String, contrasenia: String)
+        + ejecutarStatement(pStatement: String): void
+        + ejecutarStatement(pStatement: String, pValores: Object[]): void
+        + ejecutarQuery(pQuery: String): ResultSet
+    }
+}
+
+' =====================================================================
+' PAQUETE: utils (Utilidades)
+' =====================================================================
+package "cr.ac.ucenfotec.utils" {
+    class Utils {
+        + getProperties(): String[]
+    }
+}
+
+' =====================================================================
+' CLASE EXTERNA (Jerarquía de Excepciones)
+' =====================================================================
+class Exception {
+    + Exception()
+    + Exception(message: String)
+    + Exception(message: String, cause: Throwable)
+}
+
+' =====================================================================
+' RELACIONES: JERARQUÍA ENTRE CLASES (HERENCIA)
+' =====================================================================
+Celda <|-- CeldaNumero
+Celda <|-- CeldaMina
+
+Exception <|-- CoordenadaInvalidaException
+Exception <|-- CeldaNoDisponibleException
+Exception <|-- ConfiguracionInvalidaException
+Exception <|-- PartidaNoIniciadaException
+
+' =====================================================================
+' RELACIONES: ASOCIACIÓN (COMPOSICIÓN Y AGREGACIÓN)
+' =====================================================================
+Juego *-- Tablero
+Tablero *-- Celda
+Juego o-- Jugador
+
+' =====================================================================
+' RELACIONES: DEPENDENCIA (USO TEMPORAL O PUNTUAL)
+' =====================================================================
+Main ..> VistaCLI
+VistaCLI ..> ControladorJuego
+ControladorJuego ..> VistaCLI
+ControladorJuego ..> Juego
+ControladorJuego ..> Jugador
+ControladorJuego ..> ConfiguracionJuego
+ControladorJuego ..> GestorJugador
+
+GestorJugador ..> DaoJugador
+GestorJugador ..> DaoEstadisticas
+GestorJugador ..> Jugador
+
+DaoJugador ..> Connector
+DaoJugador ..> Jugador
+DaoEstadisticas ..> Connector
+
+Connector ..> DBAccess
+Connector ..> Utils
+
+Juego ..> ConfiguracionJuego
+Juego ..> GeneradorPosiciones
+
+Tablero ..> GeneradorPosiciones
+Tablero ..> EstadoCelda
+Tablero ..> Coordenada
+
+GeneradorPosiciones ..> Coordenada
+
+' =====================================================================
+' RELACIONES: LANZAMIENTO DE EXCEPCIONES (DEPENDENCIA ESPECIAL)
+' =====================================================================
+Tablero ..> CoordenadaInvalidaException : <<lanza>>
+Tablero ..> CeldaNoDisponibleException : <<lanza>>
+Juego ..> PartidaNoIniciadaException : <<lanza>>
+ConfiguracionJuego ..> ConfiguracionInvalidaException : <<lanza>>
+
+@enduml

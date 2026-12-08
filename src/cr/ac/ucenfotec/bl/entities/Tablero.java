@@ -59,7 +59,7 @@ public class Tablero {
    // Métodos refactorizados con exceptions
 
     public boolean revelarCelda(int fila, int columna) throws CoordenadaInvalidaException, CeldaNoDisponibleException {
-        // 1. Validar límites (Lanza excepción si falla)
+
         validarCoordenadas(fila, columna);
 
         Celda celda = matrizCeldas[fila][columna];
@@ -67,20 +67,20 @@ public class Tablero {
             throw new CeldaNoDisponibleException("La celda en [" + fila + ", " + columna + "] no está inicializada.");
         }
 
-        // 2. Validar estado de la celda (Lanza excepción si falla)
+
         if (celda.estaRevelada() || celda.tieneBandera()) {
             throw new CeldaNoDisponibleException("La celda en [" + fila + ", " + columna + "] ya está revelada o tiene bandera.");
         }
 
-        // 3. Si llegamos aquí, la acción es válida. Revelamos la celda.
+
         celda.revelar();
 
-        // 4. Lógica de resultado del juego
+
         if (celda.esMina()) {
-            return true; // El jugador perdió
+            return true; //
         }
 
-        // 5. Si no es mina y es un 0, revelamos vecinas en cascada
+
         if (celda.requiereRevelarVecinas()) {
             revelarVecinas(fila, columna);
         }
@@ -121,11 +121,11 @@ public class Tablero {
                 int vecinaFila = fila + df;
                 int vecinaColumna = columna + dc;
 
-                // Validamos límites internamente para evitar overhead de excepciones en la recursión
+
                 if (vecinaFila >= 0 && vecinaFila < filas && vecinaColumna >= 0 && vecinaColumna < columnas) {
                     Celda vecina = matrizCeldas[vecinaFila][vecinaColumna];
 
-                    // Solo procesamos si es válida y no ha sido tocada
+
                     if (vecina != null && !vecina.estaRevelada() && !vecina.tieneBandera()) {
                         vecina.revelar();
                         if (vecina.requiereRevelarVecinas() && !vecina.esMina()) {

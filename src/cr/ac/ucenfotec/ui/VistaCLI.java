@@ -1,4 +1,4 @@
-package cr.ac.ucenfotec.ui.CLI;
+package cr.ac.ucenfotec.ui;
 
 import cr.ac.ucenfotec.bl.entities.EstadoCelda;
 import java.io.BufferedReader;
@@ -59,12 +59,11 @@ public class VistaCLI {
             mostrarMensaje("         BUSCAMINAS - MENÚ PRINCIPAL    ");
             mostrarMensaje("========================================");
             mostrarMensaje("1. Nueva partida");
-            mostrarMensaje("2. Cargar partida guardada");
-            mostrarMensaje("3. Ver estadísticas de jugadores");
+            mostrarMensaje("2. Ver estadísticas de jugadores");
             mostrarMensaje("0. Salir");
             opcion = leerEntero("Seleccione una opción: ");
 
-            if (opcion >= 0 && opcion <= 3) {
+            if (opcion >= 0 && opcion <= 2) {
                 cr.ac.ucenfotec.tl.ControladorJuego.procesarMenuPrincipal(opcion);
             } else {
                 mostrarMensaje("✗ Error: Opción no válida.");

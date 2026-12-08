@@ -8,7 +8,7 @@ import cr.ac.ucenfotec.bl.exceptions.CoordenadaInvalidaException;
 import cr.ac.ucenfotec.bl.exceptions.ConfiguracionInvalidaException;
 import cr.ac.ucenfotec.bl.exceptions.PartidaNoIniciadaException;
 import cr.ac.ucenfotec.bl.logic.GestorJugador;
-import cr.ac.ucenfotec.ui.CLI.VistaCLI;
+import cr.ac.ucenfotec.ui.VistaCLI;
 
 public class ControladorJuego {
 
